@@ -1,0 +1,60 @@
+# gmail-auto-labeler configuration (example)
+# Copy to config.yaml and edit. This file contains NO secrets — only label names
+# and Gmail search filters. Credentials live in token.json / ANTHROPIC_API_KEY,
+# never here.
+
+settings:
+  archive: true          # remove the email from the inbox after labeling
+  skip_starred: true     # never touch starred threads
+  inbox_only: true       # only process mail currently in the inbox
+
+  # Optional Claude (LLM) fallback for emails no rule matches.
+  llm:
+    enabled: false              # set true to classify rule-misses with Claude
+    model: claude-haiku-4-5     # cheapest tier, ideal for high-volume classification.
+                                # Use claude-opus-4-8 for maximum accuracy.
+    min_confidence: medium      # apply an LLM label only at >= this confidence (low|medium|high)
+    use_batch: false            # true = Batch API (50% cost, slower) for large backlogs
+
+# Rules run in priority order; first match wins (one label per email).
+#   label:       the Gmail label to apply (created automatically with --create-labels)
+#   description: what belongs here — used by the LLM fallback's taxonomy
+#   queries:     Gmail search queries; any match assigns the label
+rules:
+  - label: "Receipts"
+    description: "Order confirmations, purchase receipts, and payment confirmations from merchants."
+    queries:
+      - 'subject:"order confirmation"'
+      - 'subject:"your receipt"'
+      - 'subject:"payment received"'
+      - 'subject:"thank you for your order"'
+
+  - label: "Shipments"
+    description: "Carrier shipping and package-tracking notifications (FedEx, UPS, USPS, DHL)."
+    queries:
+      - "from:@ups.com"
+      - "from:@usps.com"
+      - "from:@fedex.com"
+      - "from:@dhl.com"
+      - 'subject:"out for delivery"'
+      - 'subject:"your package"'
+
+  - label: "Newsletters"
+    description: "Marketing newsletters, promotions, and bulk announcement mail."
+    queries:
+      - "subject:newsletter"
+      - "from:newsletter@"
+      - 'subject:"unsubscribe"'
+
+  - label: "Recruiters"
+    description: "Cold outreach from recruiters or staffing agencies about job openings."
+    queries:
+      - '"staffing specialist"'
+      - '"came across your profile"'
+      - '"job opportunity"'
+
+  - label: "Calendar"
+    description: "Meeting invites, calendar events, and scheduling notifications."
+    queries:
+      - "from:calendar-notification@google.com"
+      - 'subject:"invitation:"'

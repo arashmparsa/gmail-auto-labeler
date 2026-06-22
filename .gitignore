@@ -1,0 +1,14 @@
+# Credentials — NEVER commit. These live locally / in CI secrets, not the repo.
+token.json
+token.pickle
+credentials.json
+client_secret*.json
+.env
+
+# Your personal rules (the example is committed; your real config is not)
+config.yaml
+
+__pycache__/
+*.pyc
+.venv/
+venv/
